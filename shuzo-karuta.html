@@ -21,7 +21,7 @@ label{display:flex;align-items:center;gap:10px;font-size:14px}input[type=range]{
 <div class="row"><button id="stop">⏸ 止めて</button><button id="play">▶ つづけて</button></div>
 <button id="next">⏭ 次の札へ</button>
 <div class="card"><button id="mic">🎤 声で操作する(オフ)</button><div class="heard" id="heard"></div>
-<div class="small" id="micnote">「止めて」で停止、「つづけて」で再開します。</div></div>
+<div class="small" id="micnote">「止めて」で停止、「つづけて」で再開、「つぎ」で次の札へ進みます。</div></div>
 <div class="card"><label>札と札の間<input type="range" id="gap" min="0" max="10" value="3"><span id="gapv">3秒</span></label>
 <div class="small" style="margin-top:8px">69枚を一巡するまで同じ札は出ません。</div></div>
 </main>
@@ -46,10 +46,11 @@ audio.addEventListener("timeupdate",function(){if(audio.duration)$("prog").style
 audio.addEventListener("ended",function(){if(!want)return;st("…次の札まで待機中");timer=setTimeout(function(){if(want){load(true);st("▶ 再生中")}},$("gap").value*1000)});
 $("play").onclick=doPlay;$("stop").onclick=doStop;$("next").onclick=doNext;
 $("gap").oninput=function(){$("gapv").textContent=$("gap").value+"秒"};
-var STOP=/止めて|止まって|とめて|トメテ|ストップ|停止|止め|とめ/g,GO=/つづけて|続けて|ツヅケテ|つづけ|続け|再開|再生|さいせい|スタート|はじめて|始めて/g;
+var NEXT=/つぎ|ツギ|次|ネクスト/g,STOP=/止めて|止まって|とめて|トメテ|ストップ|停止|止め|とめ/g,GO=/つづけて|続けて|ツヅケテ|つづけ|続け|再開|再生|さいせい|スタート|はじめて|始めて/g;
 function last(re,t){var m,p=-1;re.lastIndex=0;while((m=re.exec(t)))p=m.index;return p}
 function handle(text){if(!text)return;$("heard").textContent="聞き取り: "+text;var t=text.replace(/\s+/g,"");
- var s=last(STOP,t),g=last(GO,t);if(s<0&&g<0)return;if(s>g)doStop();else doPlay()}
+ var s=last(STOP,t),g=last(GO,t),n=last(NEXT,t);if(s<0&&g<0&&n<0)return;
+ if(n>s&&n>g)doNext();else if(s>g)doStop();else doPlay()}
 var SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,micOn=false;
 if(!SR){$("mic").hidden=true;$("micnote").textContent="このブラウザは音声認識に未対応です。Android版Chromeで開いてください。ボタンで操作できます。"}
 else{rec=new SR();rec.lang="ja-JP";rec.continuous=true;rec.interimResults=true;
